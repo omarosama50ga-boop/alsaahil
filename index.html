@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>حجز و بيع شاليهات الساحل | معرض صور متحرك</title>
+    <!-- Font Awesome 6 (أيقونات) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* -------------------- الأنماط العامة (CSS) -------------------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f5f9ff;
+            font-family: 'Segoe UI', 'Tajawal', 'Cairo', system-ui, sans-serif;
+            color: #1e2a3e;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* الهيدر العلوي */
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .hero h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #0b2b44, #1b6b8f);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+        .hero p {
+            color: #4a627a;
+            font-size: 1.1rem;
+        }
+
+        /* أزرار الفلتر (إيجار / بيع / كلاهما) */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 45px;
+        }
+        .filter-btn {
+            background: white;
+            border: none;
+            padding: 10px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #dce5f0;
+            color: #2c4c6e;
+            font-family: inherit;
+        }
+        .filter-btn i {
+            margin-left: 8px;
+        }
+        .filter-btn.active {
+            background: #1b6b8f;
+            color: white;
+            border-color: #1b6b8f;
+            box-shadow: 0 8px 18px rgba(27,107,143,0.2);
+        }
+
+        /* شبكة الكروت (قائمة رأسية) */
+        .chalets-list {
+            display: flex;
+            flex-direction: column;
+            gap: 35px;
+        }
+
+        /* تصميم الكارد: صورة + تفاصيل */
+        .chalet-card {
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+        .chalet-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* حاوية معرض الصور (يسار) */
+        .gallery-container {
+            flex: 1.1;
+            min-width: 260px;
+            background: #eef2f7;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .gallery-slider {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 260px;
+            overflow: hidden;
+            background: #d9e2ef;
+        }
+        .gallery-slider img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        /* أزرار التنقل (يمين/شمال) */
+        .gallery-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 8px;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .nav-btn {
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: auto;
+            backdrop-filter: blur(3px);
+            transition: 0.2s;
+        }
+        .nav-btn:hover {
+            background: #1b6b8f;
+        }
+        /* النقاط السفلية للمعرض */
+        .gallery-dots {
+            position: absolute;
+            bottom: 12px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            z-index: 5;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            background-color: rgba(255,255,255,0.6);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .dot.active {
+            background-color: white;
+            transform: scale(1.2);
+        }
+
+        /* قسم التفاصيل (يمين) */
+        .card-details {
+            flex: 1.5;
+            padding: 22px 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: white;
+        }
+        .chalet-title {
+            font-size: 1.7rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: #0b2b44;
+        }
+        .chalet-location {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #5e7e9e;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+        .badge-offer {
+            background: #eef2fc;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            width: fit-content;
+            color: #1b6b8f;
+        }
+        .price-info {
+            margin: 12px 0 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            border-top: 1px dashed #e2e8f0;
+            padding-top: 12px;
+        }
+        .price-item {
+            background: #f8fafc;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 12px 0 20px;
+            font-size: 0.85rem;
+        }
+        .features span {
+            background: #f1f5f9;
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        /* الأزرار: اتصل بنا (أحمر) و واتساب (أخضر) */
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 16px;
+        }
+        .btn-call {
+            background-color: #dc2626;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+        .btn-call:hover {
+            background-color: #b91c1c;
+        }
+        .btn-wa {
+            background-color: #25D366;
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+        }
+        .btn-wa:hover {
+            background-color: #1da15f;
+        }
+        /* ملاحظة التعديل داخل الكارد */
+        .editor-note {
+            font-size: 12px;
+            margin-top: 12px;
+            border-top: 1px solid #eef2f8;
+            padding-top: 12px;
+            color: #6c86a3;
+        }
+        /* استجابة للشاشات الصغيرة */
+        @media (max-width: 780px) {
+            .chalet-card {
+                flex-direction: column;
+            }
+            .gallery-container {
+                min-height: 260px;
+            }
+            .card-details {
+                padding: 20px;
+            }
+            .chalet-title {
+                font-size: 1.4rem;
+            }
+        }
+        .footer-note {
+            margin-top: 55px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #6c86a3;
+            border-top: 1px solid #e2edf7;
+            padding-top: 25px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1><i class="fas fa-umbrella-beach"></i> حجز و بيع شاليهات الساحل <i class="fas fa-ship"></i></h1>
+        <p>معرض صور متحرك | إيجار وبيع | تواصل مباشر</p>
+    </div>
+
+    <!-- أزرار التصفية -->
+    <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all"><i class="fas fa-globe"></i> الكل</button>
+        <button class="filter-btn" data-filter="rent"><i class="fas fa-key"></i> للإيجار فقط</button>
+        <button class="filter-btn" data-filter="sale"><i class="fas fa-tag"></i> للبيع فقط</button>
+        <button class="filter-btn" data-filter="both"><i class="fas fa-exchange-alt"></i> إيجار وبيع (معاً)</button>
+    </div>
+
+    <!-- حاوية عرض الكروت -->
+    <div id="chaletsContainer" class="chalets-list"></div>
+
+    <div class="footer-note">
+        <i class="fas fa-edit"></i> يمكنك تعديل الصور والبيانات من مصفوفة chaletsData داخل JavaScript
+    </div>
+</div>
+
+<script>
+    // ========================== البيانات الأساسية للشاليهات (10 كروت) ==========================
+    // يمكنك تعديل الصور (mainImage + internalImages) والنصوص والأسعار بحرية
+    const chaletsData = [
+        {
+            id: 1, name: "شاليه لاجون فيو", location: "الساحل الشمالي - قرية سيدي كريستال",
+            offerType: "sale", priceRent: null, priceSale: "9,200,000 جنيه",
+            features: ["         2 غرف نوم و  2 حمام ", " دور اول فوق دوبلكس علي حمام سباحه دايركت ", "   ظهر بحيره وشايف بحر ", ],
+            mainImage: "./img-1/1.webp",
+            internalImages: ["./img-1/2.webp", "./img-1/3.webp", "./img-1/4.webp"
+              , "./img-1/5.webp"
+              , "./img-1/6.webp"
+              , "./img-1/7.webp"
+              , "./img-1/8.webp"
+              , "./img-1/9.webp"
+              , "./img-1/10.webp"
+              , "./img-1/11.webp"
+            
+            ]
+        },
+        {
+            id: 2, name: "شاليه المارينا الجولد", location: "مارينا 5 - الساحل الشمالي",
+            offerType: "sale", priceRent: null, priceSale: "3,250,000 جنيه",
+            features: ["3 غرف نوم", "حديقة خاصة", "موقف سيارة", "نادي صحي"],
+            mainImage: "./img-2/1.jpg",
+            internalImages: ["https://picsum.photos/id/22/500/350", "https://picsum.photos/id/42/500/350", "https://picsum.photos/id/39/500/350"]
+        },
+        {
+            id: 3, name: "شاليه بلو هورايزن", location: "قرية هانيوفيل - الساحل",
+            offerType: "both", priceRent: "1900 جنيه/ليلة", priceSale: "2,150,000 جنيه",
+            features: ["غرفة نوم ماستر", "تراس", "شاطئ خاص", "تكييف مركزي"],
+            mainImage: "./img-2/1.jpg",
+            internalImages: ["https://picsum.photos/id/29/500/350", "https://picsum.photos/id/28/500/350"]
+        },
+        {
+            id: 4, name: "شاليه رويال ساحل", location: "بيان فيو - الساحل الشمالي",
+            offerType: "rent", priceRent: "3500 جنيه/ليلة", priceSale: null,
+            features: ["2 غرفة نوم + غرفة معيشة", "جاكوزي", "بحر مباشر"],
+            mainImage: "./img-2/1.jpg",
+            internalImages: ["https://picsum.photos/id/31/500/350", "https://picsum.photos/id/36/500/350"]
+        },
+        {
+            id: 5, name: "شاليه كورال باي", location: "سيدي عبدالرحمن - خليج بوغز",
+            offerType: "sale", priceRent: null, priceSale: "4,200,000 جنيه",
+            features: ["4 غرف نوم", "مساحة 180م", "مسبح انفينيتي", "مدفأة"],
+            mainImage: "./img-2/1.jpg",
+            internalImages: ["https://picsum.photos/id/45/500/350", "https://picsum.photos/id/58/500/350"]
+        },
+        {
+            id: 6, name: "شاليه ساندز فيو", location: "جولف هيلز - الساحل",
+            offerType: "both", priceRent: "2200 جنيه/ليلة", priceSale: "2,750,000 جنيه",
+            features: ["غرفتين نوم", "منطقة باربيكيو", "واي فاي", "موقف"],
+            mainImage: "./img-2/1.jpg",
+            internalImages: ["https://picsum.photos/id/68/500/350", "https://picsum.photos/id/59/500/350"]
+        },
+        {
+            id: 7, name: "شاليه ليدر بارادايز", location: "كمبوند باي سايد - الساحل",
+            offerType: "rent", priceRent: "1750 جنيه/ليلة", priceSale: null,
+            features: ["استوديو + سرير كبير", "تلفاز بشاشة ذكية", "مطبخ صغير"],
+            mainImage: "./img-2/1.jpg",
+            internalImages: ["https://picsum.photos/id/92/500/350"]
+        },
+        {
+            id: 8, name: "شاليه الموندو الساحل", location: "قرية جراند هايتس",
+            offerType: "sale", priceRent: null, priceSale: "3,980,000 جنيه",
+            features: ["3 غرف نوم + روف", "حوض استحمام", "بحر 200م"],
+            mainImage: "./img-2/1.jpg",
+            internalImages: ["https://picsum.photos/id/99/500/350", "https://picsum.photos/id/100/500/350"]
+        },
+        {
+            id: 9, name: "شاليه باسيفيك ريتريت", location: "الساحل - حوض 2",
+            offerType: "both", priceRent: "2650 جنيه/ليلة", priceSale: "2,990,000 جنيه",
+            features: ["شاليه دورين", "جاردن خاص", "تجهيزات فاخرة"],
+            mainImage: "./img-2/1.jpg",
+            internalImages: ["https://picsum.photos/id/102/500/350", "https://picsum.photos/id/103/500/350"]
+        },
+        {
+            id: 10, name: "شاليه لافاييت", location: "الساحل الشمالي - قرية لافست",
+            offerType: "rent", priceRent: "3100 جنيه/ليلة", priceSale: null,
+            features: ["غرفتين كبار", "تلفزيون 55 بوصة", "خدمة بوابه خاصة"],
+            mainImage: "./img-2/1.jpg",
+            internalImages: ["https://picsum.photos/id/105/500/350", "https://picsum.photos/id/107/500/350"]
+        }
+    ];
+
+    // أرقام التواصل (نفس الرقم المطلوب)
+    const WHATSAPP_NUMBER = "201060166605";   // صيغة دولية بدون +
+    const PHONE_NUMBER = "01060166605";
+
+    // دالة إنشاء رسالة واتساب مخصصة (اسم الشاليه + النوع)
+    function getWhatsAppMessage(chalet) {
+        let offerText = "";
+        if (chalet.offerType === "rent") offerText = "للايجار";
+        else if (chalet.offerType === "sale") offerText = "للبيع";
+        else offerText = "للايجار والبيع معاً";
+        return `مرحباً، أود الاستفسار عن شاليه "${chalet.name}" في ${chalet.location} (${offerText}). أرجو تزويدي بالتفاصيل الكاملة. شكراً.`;
+    }
+
+    let currentFilter = "all";
+
+    // دالة عرض الكروت مع معرض الصور المتحرك
+    function renderCards(filterValue) {
+        const container = document.getElementById("chaletsContainer");
+        if (!container) return;
+
+        let filtered = [];
+        if (filterValue === "all") filtered = [...chaletsData];
+        else if (filterValue === "rent") filtered = chaletsData.filter(ch => ch.offerType === "rent" || ch.offerType === "both");
+        else if (filterValue === "sale") filtered = chaletsData.filter(ch => ch.offerType === "sale" || ch.offerType === "both");
+        else if (filterValue === "both") filtered = chaletsData.filter(ch => ch.offerType === "both");
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<div style="text-align:center;padding:60px;background:white;border-radius:40px;">🚫 لا توجد شاليهات مطابقة للفلتر</div>`;
+            return;
+        }
+
+        let cardsHTML = "";
+        for (let chalet of filtered) {
+            // دمج الصورة الرئيسية مع الصور الداخلية لعرضها في السلايدر
+            let allImages = [chalet.mainImage, ...(chalet.internalImages || [])];
+            const galleryId = `gallery-${chalet.id}`;
+            
+            // تحديد النص الظاهر لنوع العرض
+            let offerBadgeText = "";
+            if (chalet.offerType === "rent") offerBadgeText = "📌 للإيجار فقط";
+            else if (chalet.offerType === "sale") offerBadgeText = "🏷️ للبيع فقط";
+            else offerBadgeText = "🔄 للإيجار & للبيع (معاً)";
+
+            // عرض الأسعار
+            let priceHtml = "";
+            if (chalet.offerType === "rent" && chalet.priceRent) {
+                priceHtml = `<div class="price-item"><i class="fas fa-calendar-alt"></i> ${chalet.priceRent}</div>`;
+            } else if (chalet.offerType === "sale" && chalet.priceSale) {
+                priceHtml = `<div class="price-item"><i class="fas fa-hand-holding-usd"></i> ${chalet.priceSale}</div>`;
+            } else if (chalet.offerType === "both") {
+                priceHtml = `
+                    <div class="price-item"><i class="fas fa-key"></i> إيجار: ${chalet.priceRent || "---"}</div>
+                    <div class="price-item"><i class="fas fa-chart-line"></i> بيع: ${chalet.priceSale || "---"}</div>
+                `;
+            } else priceHtml = `<div class="price-item"><i class="fas fa-info-circle"></i> تواصل للاستفسار</div>`;
+
+            let featuresHtml = `<div class="features">${chalet.features.map(f => `<span><i class="fas fa-check-circle"></i> ${f}</span>`).join('')}</div>`;
+
+            const waMessage = encodeURIComponent(getWhatsAppMessage(chalet));
+            const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${waMessage}`;
+
+            // بناء الكارد (معرض الصور + التفاصيل)
+            cardsHTML += `
+                <div class="chalet-card" data-chalet-id="${chalet.id}">
+                    <div class="gallery-container">
+                        <div class="gallery-slider" id="${galleryId}">
+                            <div class="gallery-nav">
+                                <button class="nav-btn prev-btn" data-id="${chalet.id}"><i class="fas fa-chevron-right"></i></button>
+                                <button class="nav-btn next-btn" data-id="${chalet.id}"><i class="fas fa-chevron-left"></i></button>
+                            </div>
+                            <div class="gallery-dots" id="dots-${chalet.id}"></div>
+                            <div class="gallery-images-container" style="width:100%; height:100%;">
+                                <img src="${allImages[0]}" alt="${chalet.name}" style="width:100%; height:100%; object-fit:cover;" class="gallery-main-img" data-id="${chalet.id}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-details">
+                        <div>
+                            <h3 class="chalet-title">${chalet.name}</h3>
+                            <div class="chalet-location"><i class="fas fa-map-marker-alt"></i> ${chalet.location}</div>
+                            <div class="badge-offer">${offerBadgeText}</div>
+                            <div class="price-info">${priceHtml}</div>
+                            ${featuresHtml}
+                            <div class="action-buttons">
+                                <a href="tel:${PHONE_NUMBER}" class="btn-call"><i class="fas fa-phone-alt"></i> اتصل بنا</a>
+                                <a href="${waLink}" target="_blank" class="btn-wa"><i class="fab fa-whatsapp"></i> تواصل عبر واتساب</a>
+                            </div>
+                        </div>
+                        <div class="editor-note">
+  
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        container.innerHTML = cardsHTML;
+
+        // بعد إضافة الكروت، نقوم بتهيئة معارض الصور لكل شاليه (وظيفة التنقل)
+        for (let chalet of filtered) {
+            const allImages = [chalet.mainImage, ...(chalet.internalImages || [])];
+            initGalleryForChalet(chalet.id, allImages);
+        }
+    }
+
+    // دالة تهيئة السلايدر لكل شاليه (أزرار يمين/شمال ونقاط)
+    function initGalleryForChalet(chaletId, imagesArray) {
+        if (!imagesArray.length) return;
+        let currentIndex = 0;
+        const galleryContainer = document.querySelector(`#gallery-${chaletId} .gallery-images-container`);
+        if (!galleryContainer) return;
+        const imgElement = galleryContainer.querySelector('img');
+        const total = imagesArray.length;
+        const counterSpan = document.getElementById(`counter-${chaletId}`);
+        const dotsContainer = document.getElementById(`dots-${chaletId}`);
+
+        function updateGallery() {
+            if (imgElement) imgElement.src = imagesArray[currentIndex];
+            if (counterSpan) counterSpan.innerText = `${currentIndex+1}/${total}`;
+            if (dotsContainer) {
+                dotsContainer.innerHTML = '';
+                for (let i = 0; i < total; i++) {
+                    const dot = document.createElement('div');
+                    dot.classList.add('dot');
+                    if (i === currentIndex) dot.classList.add('active');
+                    dot.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        currentIndex = i;
+                        updateGallery();
+                    });
+                    dotsContainer.appendChild(dot);
+                }
+            }
+        }
+
+        const prevBtn = document.querySelector(`.prev-btn[data-id="${chaletId}"]`);
+        const nextBtn = document.querySelector(`.next-btn[data-id="${chaletId}"]`);
+        if (prevBtn) {
+            prevBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                currentIndex = (currentIndex - 1 + total) % total;
+                updateGallery();
+            });
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                currentIndex = (currentIndex + 1) % total;
+                updateGallery();
+            });
+        }
+        updateGallery();
+    }
+
+    // إعداد أزرار التصفية
+    function setupFilters() {
+        const filterBtns = document.querySelectorAll(".filter-btn");
+        filterBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                filterBtns.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentFilter = btn.getAttribute("data-filter");
+                renderCards(currentFilter);
+            });
+        });
+    }
+
+    // بدء تشغيل الصفحة
+    function init() {
+        renderCards("all");
+        setupFilters();
+        // التعليق التالي للمطور: يمكن تعديل الصور والبيانات من chaletsData
+        console.log("✅ تم تحميل الموقع - يمكنك تعديل الصور والنصوص من chaletsData (mainImage, internalImages, prices, etc.)");
+    }
+    init();
+</script>
+<!-- 
+    ********************** شرح كامل للمكونات (موجود داخل الكود فقط) **********************
+    - الموقع يعرض 10 شاليهات (قابلة للزيادة) مع فلتر حسب نوع العرض (إيجار، بيع، كلاهما).
+    - كل شاليه يحتوي على معرض صور متحرك (السهم يمين/يسار) يعرض الصورة الرئيسية + الصور الداخلية.
+    - زر "اتصل بنا" أحمر يستخدم رقم الهاتف 01060166605.
+    - زر "تواصل عبر واتساب" أخضر يرسل رسالة مسبقة تحتوي على اسم الشاليه ونوعه إلى نفس الرقم.
+    - بيانات الشاليهات موجودة في مصفوفة chaletsData (id, name, location, offerType, priceRent, priceSale, features, mainImage, internalImages).
+    - يمكنك تغيير الصور (روابط) والنصوص والأسعار بسهولة.
+    - الفلاتر تعمل ديناميكيًا على إعادة ترتيب الكروت.
+    - الكود متجاوب مع الهواتف والأجهزة اللوحية.
+-->
+</body>
+</html>
